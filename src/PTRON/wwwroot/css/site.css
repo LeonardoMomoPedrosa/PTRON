@@ -350,6 +350,12 @@ a, .btn-link {
     align-items: center;
 }
 
+.equipamentos-bom-qtd {
+    flex: 0 0 auto;
+    width: 5.5rem;
+    max-width: 5.5rem;
+}
+
 /* The file input sits on top of the button so the tap is a real user gesture.
    Opening the picker after a server round-trip is blocked on phones. */
 .equipamento-photo-trigger {

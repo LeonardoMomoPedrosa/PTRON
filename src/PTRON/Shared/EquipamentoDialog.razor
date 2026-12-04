@@ -62,7 +62,7 @@
             </MudGrid>
 
             <MudText Typo="Typo.subtitle1" Class="mt-4 mb-2">@L["Insumos do equipamento"]</MudText>
-            <MudText Typo="Typo.caption" Class="mud-text-secondary mb-2">@L["Cada insumo é salvo assim que você clica em Add."]</MudText>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary mb-2">@L["Cada insumo é salvo ao clicar em Add. Alterar a quantidade também salva na hora."]</MudText>
 
             <MudGrid Class="align-end">
                 <MudItem xs="12" sm="7">
@@ -119,8 +119,20 @@
                                 <div class="equipamentos-bom-text">
                                     <span class="equipamentos-nome">@row.Insumo?.Nome</span>
                                     <span class="equipamentos-meta">@(row.Insumo?.TipoInsumo?.Nome ?? "—")</span>
-                                    <span class="equipamentos-meta">@Especificacoes(row.Insumo) · @Format.Number(row.Qtd)</span>
+                                    <span class="equipamentos-meta">@Especificacoes(row.Insumo)</span>
                                 </div>
+                                <MudNumericField T="decimal"
+                                                 Value="row.Qtd"
+                                                 ValueChanged="@(qtd => UpdateRowQtd(row, qtd))"
+                                                 Label="@L["Qtd"]"
+                                                 Min="0.0001m"
+                                                 Step="1"
+                                                 Variant="Variant.Outlined"
+                                                 Margin="Margin.Dense"
+                                                 Class="equipamentos-bom-qtd"
+                                                 HideSpinButtons="true"
+                                                 Disabled="_salvando"
+                                                 Immediate="false" />
                                 <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                                Size="Size.Large"
                                                Color="Color.Error"
@@ -149,7 +161,19 @@
                     <MudTd DataLabel="@L["Custo unit."]" Style="text-align:right">
                         @(context.Insumo is null ? "—" : Format.Money(context.Insumo.CustoUnitario))
                     </MudTd>
-                    <MudTd DataLabel="@L["Qtd"]" Style="text-align:right">@Format.Number(context.Qtd)</MudTd>
+                    <MudTd DataLabel="@L["Qtd"]" Style="text-align:right">
+                        <MudNumericField T="decimal"
+                                         Value="context.Qtd"
+                                         ValueChanged="@(qtd => UpdateRowQtd(context, qtd))"
+                                         Min="0.0001m"
+                                         Step="1"
+                                         Variant="Variant.Text"
+                                         Margin="Margin.Dense"
+                                         Style="max-width:100px; margin-left:auto;"
+                                         HideSpinButtons="true"
+                                         Disabled="_salvando"
+                                         Immediate="false" />
+                    </MudTd>
                     <MudTd Style="text-align:right">
                         <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
                                        Color="Color.Error" Disabled="_salvando" OnClick="@(() => RemoveRow(context))" />
@@ -333,6 +357,47 @@
         }
         catch (Exception ex)
         {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _salvando = false;
+        }
+    }
+
+    private async Task UpdateRowQtd(EquipamentoInsumo row, decimal qtd)
+    {
+        if (_salvando || _enviandoFoto)
+        {
+            return;
+        }
+
+        if (qtd <= 0)
+        {
+            Snackbar.Add(L["A quantidade deve ser maior que zero."], Severity.Warning);
+            // Keep the previous value in the field after a rejected edit.
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        if (qtd == row.Qtd)
+        {
+            return;
+        }
+
+        var previous = row.Qtd;
+        row.Qtd = qtd;
+        _salvando = true;
+        try
+        {
+            if (_model.Id != 0)
+            {
+                await EquipamentoService.SetInsumoQtdAsync(_model.Id, row.InsumoId, qtd);
+            }
+        }
+        catch (Exception ex)
+        {
+            row.Qtd = previous;
             Snackbar.Add(ex.Message, Severity.Error);
         }
         finally

@@ -61,7 +61,8 @@
   <data name="Remover foto" xml:space="preserve"><value>Remover foto</value></data>
   <data name="Foto do equipamento" xml:space="preserve"><value>Foto do equipamento</value></data>
   <data name="Insumos do equipamento" xml:space="preserve"><value>Insumos do equipamento</value></data>
-  <data name="Cada insumo é salvo assim que você clica em Add." xml:space="preserve"><value>Cada insumo é salvo assim que você clica em Add.</value></data>
+  <data name="Cada insumo é salvo ao clicar em Add. Alterar a quantidade também salva na hora." xml:space="preserve"><value>Cada insumo é salvo ao clicar em Add. Alterar a quantidade também salva na hora.</value></data>
+  <data name="Insumo não encontrado na lista do equipamento." xml:space="preserve"><value>Insumo não encontrado na lista do equipamento.</value></data>
   <data name="Add" xml:space="preserve"><value>Add</value></data>
   <data name="Nenhum insumo adicionado." xml:space="preserve"><value>Nenhum insumo adicionado.</value></data>
   <data name="Tipo" xml:space="preserve"><value>Tipo</value></data>
