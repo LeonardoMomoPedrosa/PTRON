@@ -222,6 +222,9 @@
   <data name="Excluir o insumo &quot;{0}&quot;?" xml:space="preserve"><value>¿Eliminar la pieza "{0}"?</value></data>
   <data name="Insumo excluído." xml:space="preserve"><value>Pieza eliminada.</value></data>
   <data name="Novo equipamento" xml:space="preserve"><value>Nuevo equipo</value></data>
+  <data name="Novo equipamento (cópia)" xml:space="preserve"><value>Nuevo equipo (copia)</value></data>
+  <data name="Criar cópia" xml:space="preserve"><value>Crear copia</value></data>
+  <data name="Cópia do equipamento original. Nome, foto e lista de insumos foram copiados — altere o que precisar e conclua para criar um novo." xml:space="preserve"><value>Copia del equipo original. Nombre, foto y lista de piezas fueron copiados: cambia lo que necesites y termina para crear uno nuevo.</value></data>
   <data name="Nenhum equipamento cadastrado." xml:space="preserve"><value>Ningún equipo registrado.</value></data>
   <data name="Cadastre ao menos um insumo antes de criar equipamentos." xml:space="preserve"><value>Registra al menos una pieza antes de crear equipos.</value></data>
   <data name="Equipamento não encontrado." xml:space="preserve"><value>Equipo no encontrado.</value></data>

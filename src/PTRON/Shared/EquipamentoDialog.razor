@@ -17,6 +17,16 @@
                                   Immediate="true"
                                   DebounceInterval="0" />
                 </MudItem>
+
+                @if (_isCopyMode)
+                {
+                    <MudItem xs="12">
+                        <MudAlert Severity="Severity.Info" Dense="true">
+                            @L["Cópia do equipamento original. Nome, foto e lista de insumos foram copiados — altere o que precisar e conclua para criar um novo."]
+                        </MudAlert>
+                    </MudItem>
+                }
+
                 <MudItem xs="12">
                     <MudStack Spacing="2" Class="equipamento-photo-block">
                         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="equipamento-photo-row">
@@ -152,6 +162,17 @@
             </MudForm>
     </DialogContent>
     <DialogActions>
+        @if (_model.Id != 0)
+        {
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Secondary"
+                       StartIcon="@Icons.Material.Filled.ContentCopy"
+                       Disabled="@(_enviandoFoto || _salvando)"
+                       OnClick="StartCopy">
+                @L["Criar cópia"]
+            </MudButton>
+            <MudSpacer />
+        }
         <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(_enviandoFoto || _salvando)" OnClick="Finish">
             @(_enviandoFoto ? L["Enviando foto…"] : L["Concluir"])
         </MudButton>
@@ -176,6 +197,7 @@
     private string? _fotoErro;
     private bool _enviandoFoto;
     private bool _salvando;
+    private bool _isCopyMode;
     private int _photoInputKey;
 
     private string PhotoButtonText => _enviandoFoto
@@ -205,6 +227,28 @@
         }
 
         _fotoOriginal = _model.FotoPath;
+    }
+
+    private async Task StartCopy()
+    {
+        if (_enviandoFoto || _salvando || _model.Id == 0)
+        {
+            return;
+        }
+
+        // Keep the current form values (including BOM edits) as the starting
+        // point for a new equipamento. Id 0 makes the next save create instead
+        // of update; the original remains untouched.
+        _model = new Equipamento
+        {
+            Id = 0,
+            Nome = _model.Nome,
+            FotoPath = _model.FotoPath
+        };
+        _fotoOriginal = _model.FotoPath;
+        _uploadedFoto = null;
+        _isCopyMode = true;
+        await MudDialog.SetTitleAsync(L["Novo equipamento (cópia)"]);
     }
 
     private Task<IEnumerable<Insumo>> SearchInsumos(string? value, CancellationToken token)
@@ -333,7 +377,30 @@
             return false;
         }
 
-        _model.Id = await EquipamentoService.SaveDetailsAsync(_model);
+        // A copy keeps the BOM in memory until the first save. Create the new
+        // equipamento with that BOM in one shot so "Concluir" (and the first
+        // Add) both land a full duplicate.
+        if (_model.Id == 0 && _isCopyMode)
+        {
+            var novo = new Equipamento
+            {
+                Nome = _model.Nome,
+                FotoPath = _model.FotoPath,
+                Insumos = _bom.Select(b => new EquipamentoInsumo
+                {
+                    InsumoId = b.InsumoId,
+                    Qtd = b.Qtd
+                }).ToList()
+            };
+            await EquipamentoService.CreateAsync(novo);
+            _model.Id = novo.Id;
+            _isCopyMode = false;
+        }
+        else
+        {
+            _model.Id = await EquipamentoService.SaveDetailsAsync(_model);
+        }
+
         _fotoOriginal = _model.FotoPath;
         _uploadedFoto = null;
         return true;

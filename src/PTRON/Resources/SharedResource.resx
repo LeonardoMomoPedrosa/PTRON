@@ -222,6 +222,9 @@
   <data name="Excluir o insumo &quot;{0}&quot;?" xml:space="preserve"><value>Excluir o insumo "{0}"?</value></data>
   <data name="Insumo excluído." xml:space="preserve"><value>Insumo excluído.</value></data>
   <data name="Novo equipamento" xml:space="preserve"><value>Novo equipamento</value></data>
+  <data name="Novo equipamento (cópia)" xml:space="preserve"><value>Novo equipamento (cópia)</value></data>
+  <data name="Criar cópia" xml:space="preserve"><value>Criar cópia</value></data>
+  <data name="Cópia do equipamento original. Nome, foto e lista de insumos foram copiados — altere o que precisar e conclua para criar um novo." xml:space="preserve"><value>Cópia do equipamento original. Nome, foto e lista de insumos foram copiados — altere o que precisar e conclua para criar um novo.</value></data>
   <data name="Nenhum equipamento cadastrado." xml:space="preserve"><value>Nenhum equipamento cadastrado.</value></data>
   <data name="Cadastre ao menos um insumo antes de criar equipamentos." xml:space="preserve"><value>Cadastre ao menos um insumo antes de criar equipamentos.</value></data>
   <data name="Equipamento não encontrado." xml:space="preserve"><value>Equipamento não encontrado.</value></data>
