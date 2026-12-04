@@ -95,6 +95,37 @@ public sealed class EquipamentoCopyTests : IAsyncLifetime
         Assert.Equal(2, original.Insumos.Count);
     }
 
+    [Fact]
+    public async Task SetInsumoQtd_replaces_the_line_quantity()
+    {
+        var service = new EquipamentoService(
+            new UserFactory(_options, "leo"),
+            new ImageUploadService(new TempHost(), new FixedUser("leo")));
+
+        await service.SetInsumoQtdAsync(_sourceId, _insumoA, 7.5m);
+
+        var reloaded = await service.GetWithBomAsync(_sourceId);
+        Assert.NotNull(reloaded);
+        Assert.Equal(7.5m, Assert.Single(reloaded.Insumos, ei => ei.InsumoId == _insumoA).Qtd);
+        Assert.Equal(4m, Assert.Single(reloaded.Insumos, ei => ei.InsumoId == _insumoB).Qtd);
+    }
+
+    [Fact]
+    public async Task SetInsumoQtd_rejects_zero_or_missing_line()
+    {
+        var service = new EquipamentoService(
+            new UserFactory(_options, "leo"),
+            new ImageUploadService(new TempHost(), new FixedUser("leo")));
+
+        var zero = await Assert.ThrowsAnyAsync<InvalidOperationException>(
+            () => service.SetInsumoQtdAsync(_sourceId, _insumoA, 0m));
+        Assert.Equal("A quantidade deve ser maior que zero.", zero.Message);
+
+        var missing = await Assert.ThrowsAnyAsync<InvalidOperationException>(
+            () => service.SetInsumoQtdAsync(_sourceId, 999_999, 1m));
+        Assert.Equal("Insumo não encontrado na lista do equipamento.", missing.Message);
+    }
+
     private sealed class UserFactory : IDbContextFactory<AppDbContext>
     {
         private readonly DbContextOptions<AppDbContext> _options;

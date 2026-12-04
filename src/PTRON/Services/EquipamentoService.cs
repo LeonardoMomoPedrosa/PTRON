@@ -152,6 +152,28 @@ public class EquipamentoService
         await db.SaveChangesAsync();
     }
 
+    /// <summary>Sets the absolute quantity of an existing BOM line.</summary>
+    public async Task SetInsumoQtdAsync(int equipamentoId, int insumoId, decimal qtd)
+    {
+        if (qtd <= 0)
+        {
+            throw new InvalidOperationException(StaticText.Get("A quantidade deve ser maior que zero."));
+        }
+
+        await using var db = await _factory.CreateDbContextAsync();
+        if (!await db.Equipamentos.AnyAsync(e => e.Id == equipamentoId))
+        {
+            throw new NotFoundException(StaticText.Get("Equipamento não encontrado."));
+        }
+
+        var line = await db.EquipamentoInsumos
+            .FirstOrDefaultAsync(ei => ei.EquipamentoId == equipamentoId && ei.InsumoId == insumoId)
+            ?? throw new NotFoundException(StaticText.Get("Insumo não encontrado na lista do equipamento."));
+
+        line.Qtd = qtd;
+        await db.SaveChangesAsync();
+    }
+
     public async Task RemoveInsumoAsync(int equipamentoId, int insumoId)
     {
         await using var db = await _factory.CreateDbContextAsync();
